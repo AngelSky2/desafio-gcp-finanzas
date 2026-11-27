@@ -1,5 +1,5 @@
 // =====================================================================
-// datasci.js — Aporte de la mención (IA y Ciencia de Datos):
+// datasci.js — Innovación (estimación de A desde datos):
 // simulación de series de rendimientos, análisis exploratorio,
 // estimación de covarianzas/correlaciones y sensibilidad.
 // =====================================================================

@@ -115,3 +115,12 @@ summary { cursor: pointer; font-weight: 600; }
 .refs li { margin-bottom: 6px; }
 footer { text-align: center; color: var(--muted); padding: 20px; font-size: 14px; }
 .ghost { background: transparent; }
+.arch { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.layer { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: color-mix(in srgb, var(--accent) 5%, var(--panel)); }
+.layer.qa-layer { background: color-mix(in srgb, var(--good) 7%, var(--panel)); }
+.layer-t { width: 100%; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.comp { flex: 1 1 200px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--panel); display: flex; flex-direction: column; font-size: 14px; }
+.comp span { color: var(--muted); font-size: 13px; }
+.arrow { text-align: center; color: var(--muted); font-size: 13px; }
+.filebtn { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: 14px; }
+.filebtn:hover { border-color: var(--accent); }

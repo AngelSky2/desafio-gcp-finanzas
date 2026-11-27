@@ -1,7 +1,7 @@
 # Gradientes Conjugados Precondicionado (GCP) aplicado a una cartera de inversiones
 
 Desafío académico de **Métodos Numéricos**, UMSA, Carrera de Informática.
-Mención: **Inteligencia Artificial y Ciencia de Datos** · Modalidad: individual · Área: Finanzas.
+Estudiante: **Alejandro Angel Cruz Chacón** · Mención: **Desarrollo e Innovación** · Modalidad: individual · Área: Finanzas.
 
 **Página web:** https://angelsky2.github.io/desafio-gcp-finanzas/
 
@@ -42,7 +42,8 @@ Los parámetros son **ilustrativos**: están calibrados con órdenes de magnitud
 5. Tres escenarios, cada uno con botón de carga · 6. Solución de referencia (Cholesky, verificada con LU)
 7. GCP vs GC: vectores, iteraciones, residuos, gráfico de convergencia y traza αₖ/βₖ
 8. Errores Ea, Er y Ep por variable, residuo global, κ₂(A), κ₁(A) y κ(M⁻¹A) · ★ Tabla comparativa obligatoria
-9. **Aporte de la mención (IA/CD):** simulación de series de rendimientos, estadística descriptiva, estimación de Σ̂ y de las correlaciones (mapa de calor), propagación del error de estimación y análisis de sensibilidad
+9. **Aporte de la mención (Desarrollo e Innovación, énfasis de Desarrollo de Sistemas):** arquitectura en capas, componentes, tabla de validaciones matemáticas de entrada, importación/exportación (JSON/CSV) y prueba de escalabilidad con n de hasta 200 (GC: 3237 iteraciones; GCP-Jacobi: 45)
+   - 9.5 Innovación: estimación de A desde datos simulados, correlaciones y sensibilidad
 10. Módulo QA: las pruebas se ejecutan en vivo en el navegador · 11. Conclusiones y referencias
 
 ## Arquitectura
@@ -61,6 +62,7 @@ js/datasci.js         PRNG, simulación de rendimientos, estadística descriptiv
 js/charts.js          gráficos SVG (convergencia, barras, mapa de calor)
 js/qa.js              casos de prueba: Entrada / Esperado / Obtenido / Conclusión
 js/app.js             controlador de la interfaz: estado → análisis → render
+js/devtools.js        importar/exportar JSON/CSV, prueba de escalabilidad (matrices SPD aleatorias)
 tests/run-tests.mjs   ejecuta los casos QA en Node
 ```
 

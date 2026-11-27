@@ -2,9 +2,9 @@
 // config.js — Datos del estudiante (EDITAR AQUÍ antes de entregar)
 // =====================================================================
 export const STUDENT = {
-  nombre: "Angel (completar apellidos)",
+  nombre: "Alejandro Angel Cruz Chacón",
   ci: "—",
-  mencion: "Inteligencia Artificial y Ciencia de Datos",
+  mencion: "Desarrollo e Innovación",
   materia: "Métodos Numéricos",
   docente: "—",
   gestion: "II/2026",

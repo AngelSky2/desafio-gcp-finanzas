@@ -8,6 +8,7 @@ import { leadingMinors, eigSym, solveCholesky, norm2, sub } from "./linalg.js";
 import { convergenceChart, groupedBars, heatmap } from "./charts.js";
 import { simulateReturns, describe, sampleCovariance } from "./datasci.js";
 import { runQA } from "./qa.js";
+import { initDevTools } from "./devtools.js";
 
 // ---------------------------------------------------------------------
 // Utilidades de formato
@@ -442,4 +443,5 @@ bind();
 loadScenario("ideal");
 renderComparison();
 renderDataScience();
+initDevTools({ getState, getLast, recompute, renderEditor });
 runQA({ loadScenario, setCell, recompute, getLast, getState, computeComparison, renderEditor });

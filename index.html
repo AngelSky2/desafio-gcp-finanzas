@@ -20,7 +20,7 @@
     <a href="#gcp">GCP vs GC</a>
     <a href="#errores">Errores</a>
     <a href="#comparativa">Comparativa</a>
-    <a href="#datos">Ciencia de datos</a>
+    <a href="#mencion">Mención</a>
     <a href="#qa">QA</a>
     <a href="#conclusiones">Conclusiones</a>
   </nav>
@@ -58,7 +58,7 @@
       <h3>Activos (variables) del modelo</h3>
       <table class="tbl" id="assetsTable"></table>
       <h3>Procedencia de los datos</h3>
-      <p class="note">Los parámetros (rendimientos esperados μ<sub>i</sub>, volatilidades σ<sub>i</sub>, correlaciones ρ<sub>ij</sub>, tasa libre de riesgo r<sub>f</sub>) son <b>valores ilustrativos calibrados</b> con órdenes de magnitud típicos del mercado boliviano y regional: tasas de DPF en bolivianos (3–6 %, reportes de ASFI), rendimientos de bonos del TGN y corporativos negociados en la BBV (5–8 %), y volatilidades históricas habituales de acciones (12–30 %) y oro (11–16 %). <b>No son cotizaciones reales de una fecha concreta</b>; se declaran hipotéticos para fines académicos. En el módulo de <a href="#datos">Ciencia de datos</a> se muestra cómo Σ se estimaría a partir de series de rendimientos.</p>
+      <p class="note">Los parámetros (rendimientos esperados μ<sub>i</sub>, volatilidades σ<sub>i</sub>, correlaciones ρ<sub>ij</sub>, tasa libre de riesgo r<sub>f</sub>) son <b>valores ilustrativos calibrados</b> con órdenes de magnitud típicos del mercado boliviano y regional: tasas de DPF en bolivianos (3–6 %, reportes de ASFI), rendimientos de bonos del TGN y corporativos negociados en la BBV (5–8 %), y volatilidades históricas habituales de acciones (12–30 %) y oro (11–16 %). <b>No son cotizaciones reales de una fecha concreta</b>; se declaran hipotéticos para fines académicos. En el módulo de <a href="#mencion">Mención</a> se muestra cómo Σ se estimaría a partir de series de rendimientos.</p>
     </div>
   </div>
 </section>
@@ -208,8 +208,71 @@ GC simple: el mismo algoritmo con M = I (zₖ = rₖ).</pre>
 </section>
 
 <!-- APORTE DE LA MENCIÓN -->
+<section id="mencion">
+  <h2><span class="num">9</span> Aporte de la mención: Desarrollo e Innovación</h2>
+  <p>Este proyecto sigue el énfasis que el enunciado asigna a Desarrollo de Sistemas: <b>arquitectura de software, componentes web, validaciones matemáticas de entrada y pruebas funcionales</b>. Como aporte de innovación se agregan importación y exportación de datos, una prueba de escalabilidad y la estimación de A a partir de datos.</p>
+  <h3>9.1 Arquitectura en capas</h3>
+  <div class="arch">
+    <div class="layer"><div class="layer-t">Presentación (UI)</div>
+      <div class="comp"><b>index.html</b><span>11 secciones, formularios, tablas</span></div>
+      <div class="comp"><b>app.js</b><span>controlador: estado → análisis → render; recálculo reactivo con debounce</span></div>
+      <div class="comp"><b>charts.js</b><span>gráficos SVG sin librerías</span></div>
+      <div class="comp"><b>devtools.js</b><span>importar/exportar, escalabilidad</span></div>
+    </div>
+    <div class="arrow">▼ llama a funciones puras ▼</div>
+    <div class="layer"><div class="layer-t">Dominio / casos de uso</div>
+      <div class="comp"><b>analysis.js</b><span>validación de entrada + pipeline: directo → GC → GCP → errores → κ</span></div>
+      <div class="comp"><b>scenarios.js</b><span>modelo financiero: activos, parámetros, A = γΣ, b = μ − r<sub>f</sub></span></div>
+      <div class="comp"><b>datasci.js</b><span>simulación y estimación de Σ̂</span></div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="layer"><div class="layer-t">Núcleo numérico</div>
+      <div class="comp"><b>linalg.js</b><span>Cholesky, LU, sustituciones, det, autovalores (Jacobi), κ</span></div>
+      <div class="comp"><b>solvers.js</b><span>GCP de Suñagua (2020); precondicionadores Jacobi, SSOR, IC(0)</span></div>
+    </div>
+    <div class="arrow">▲ verifican ▲</div>
+    <div class="layer qa-layer"><div class="layer-t">Calidad</div>
+      <div class="comp"><b>qa.js</b><span>casos de prueba en el navegador</span></div>
+      <div class="comp"><b>tests/run-tests.mjs</b><span>los mismos casos en Node (<code>npm test</code>)</span></div>
+    </div>
+  </div>
+  <p class="muted">Decisiones de diseño: (1) el núcleo numérico <b>no toca el DOM</b>, así que el mismo código se prueba en Node y en el navegador; (2) la validación <b>nunca lanza excepciones</b>, devuelve una lista de errores que la UI muestra; (3) <b>sin dependencias ni compilación</b>: ES modules estáticos publicados en GitHub Pages; (4) el estado es un único objeto y cada edición dispara <code>recompute()</code>.</p>
+
+  <h3>9.2 Validaciones matemáticas de entrada</h3>
+  <table class="tbl">
+    <thead><tr><th>Regla</th><th>Cómo se verifica</th><th>Respuesta del sistema</th></tr></thead>
+    <tbody>
+      <tr><td>Celdas numéricas</td><td><code>Number.isFinite</code> en cada a<sub>ij</sub>, b<sub>i</sub>; acepta coma decimal</td><td>Celda en rojo + lista de celdas inválidas</td></tr>
+      <tr><td>n ≥ 4 y A cuadrada</td><td>dimensiones de A y b</td><td>Mensaje y cálculo detenido</td></tr>
+      <tr><td>Simetría A = Aᵀ</td><td>max|a<sub>ij</sub> − a<sub>ji</sub>| / max|a<sub>ij</sub>| ≤ 10⁻¹⁰</td><td>Lista los pares a<sub>ij</sub> ≠ a<sub>ji</sub></td></tr>
+      <tr><td>Definida positiva</td><td>Sylvester (Δ<sub>k</sub> &gt; 0) y λ<sub>mín</sub> &gt; 0 (autovalores)</td><td>Indica el menor Δ<sub>k</sub> ≤ 0 y λ<sub>mín</sub></td></tr>
+      <tr><td>Parámetros del solver</td><td>0 &lt; tol &lt; 1, N<sub>máx</sub> ≥ 1, 0 &lt; ω &lt; 2</td><td>Campo en rojo y valor por defecto seguro</td></tr>
+      <tr><td>b = 0</td><td>‖b‖₂ = 0</td><td>Aviso: x = 0, sin dividir entre cero</td></tr>
+      <tr><td>Error numérico inesperado</td><td><code>try/catch</code> en el pipeline</td><td>Mensaje “Error numérico: …”, la página no colapsa</td></tr>
+    </tbody>
+  </table>
+
+  <h3>9.3 Innovación: importar / exportar</h3>
+  <div class="btnrow">
+    <button id="exportJson" class="ghost">⬇ Exportar sistema (JSON)</button>
+    <button id="exportCsv" class="ghost">⬇ Exportar resultados (CSV)</button>
+    <label class="ghost filebtn">⬆ Importar sistema (JSON)<input id="importJson" type="file" accept=".json,application/json" hidden></label>
+    <span id="ioMsg" class="muted"></span>
+  </div>
+  <p class="muted">El archivo importado pasa por las mismas validaciones. Sirve para guardar un caso, compartirlo o cargar una matriz de covarianzas calculada en otra herramienta.</p>
+
+  <h3>9.4 Innovación: prueba de escalabilidad (n grande)</h3>
+  <p>Con n = 5, GC termina en ≤ 5 pasos y la ventaja del precondicionador apenas se ve en el número de iteraciones. Esta prueba genera sistemas SPD mal escalados de hasta n = 200 (por ejemplo, una cartera de 200 activos) y compara GC con GCP.</p>
+  <div class="controls">
+    <label>Mal escalamiento (décadas en la diagonal)
+      <select id="benchScale"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select></label>
+    <button id="benchRun" class="primary">▶ Ejecutar prueba de escalabilidad</button>
+  </div>
+  <div id="benchOut" class="scroll-x"></div>
+</section>
+
 <section id="datos">
-  <h2><span class="num">9</span> Aporte de la mención: IA y Ciencia de Datos</h2>
+  <h2><span class="num">9.5</span> Innovación: estimar A a partir de datos</h2>
   <p>En la práctica Σ no se conoce: se <b>estima</b> a partir de series históricas. Aquí se simulan <b>T</b> rendimientos mensuales r<sub>t</sub> ~ N(μ/12, Σ/12) (generados con la factorización de Cholesky de Σ), se realiza un análisis exploratorio, se estima la covarianza muestral Σ̂ y se mide cómo el error de estimación se propaga a la cartera según κ(A).</p>
   <div class="controls">
     <label>Escenario base <select id="dsScenario"></select></label>
