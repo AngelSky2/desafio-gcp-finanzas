@@ -1,0 +1,11 @@
+{
+  "name": "desafio-gcp-finanzas",
+  "version": "1.0.0",
+  "description": "Método de Gradientes Conjugados Precondicionado (Suñagua, 2020) aplicado a una cartera de inversiones media-varianza",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/run-tests.mjs",
+    "start": "python3 -m http.server 8080"
+  },
+  "license": "MIT"
+}
