@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GCP en Finanzas · Cartera de inversión media-varianza</title>
+  <meta name="description" content="Método de Gradientes Conjugados Precondicionado (Suñagua, 2020) aplicado a la optimización de una cartera de inversiones: escenarios ideal, bajo estrés y mal condicionado.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">GCP · Finanzas</div>
+  <nav id="nav">
+    <a href="#inicio">Inicio</a>
+    <a href="#caso">Caso</a>
+    <a href="#formulacion">Formulación</a>
+    <a href="#entrada">Datos</a>
+    <a href="#escenarios">Escenarios</a>
+    <a href="#referencia">Referencia</a>
+    <a href="#gcp">GCP vs GC</a>
+    <a href="#errores">Errores</a>
+    <a href="#comparativa">Comparativa</a>
+    <a href="#datos">Ciencia de datos</a>
+    <a href="#qa">QA</a>
+    <a href="#conclusiones">Conclusiones</a>
+  </nav>
+  <button id="themeBtn" class="ghost" title="Cambiar tema" aria-label="Cambiar tema">◐</button>
+</header>
+
+<main>
+<!-- 1. INICIO -->
+<section id="inicio" class="hero">
+  <p class="eyebrow">Universidad Mayor de San Andrés · Carrera de Informática · Desafío académico de Métodos Numéricos</p>
+  <h1>Método de Gradientes Conjugados Precondicionado aplicado a la optimización de una cartera de inversiones</h1>
+  <p class="lead">Un inversionista boliviano distribuye su capital entre <b>5 activos</b> (bonos del TGN, bonos corporativos, acciones, un fondo inmobiliario y oro). La cartera óptima media-varianza de Markowitz se obtiene resolviendo el sistema <b>γΣx = μ − r<sub>f</sub></b>, cuya matriz es la covarianza de los rendimientos: <b>simétrica y definida positiva</b>. Se resuelve con GCP (Suñagua, 2020) en tres escenarios: ideal, bajo estrés financiero y mal condicionado.</p>
+  <div class="cards4" id="studentCard"></div>
+  <div class="kpis" id="heroKpis"></div>
+</section>
+
+<!-- 2. CASO DE ESTUDIO -->
+<section id="caso">
+  <h2><span class="num">2</span> Caso de estudio</h2>
+  <div class="grid2">
+    <div>
+      <h3>Contexto financiero</h3>
+      <p>Una cooperativa de ahorro, un fondo de pensiones o un inversionista particular en Bolivia tiene acceso a instrumentos del mercado de valores (BBV) y a depósitos a plazo fijo (DPF). La pregunta es: <em>¿qué fracción del capital asignar a cada activo para maximizar el rendimiento esperado penalizando el riesgo?</em></p>
+      <p>El modelo de <b>Markowitz (1952)</b> con activo libre de riesgo (Merton, 1972) responde esa pregunta. Su condición de optimalidad es <b>un sistema lineal cuya matriz es la covarianza Σ</b>, que por construcción es simétrica y semidefinida positiva (definida positiva si ningún activo es combinación lineal exacta de otros). Esto lo convierte en un caso natural para Gradientes Conjugados.</p>
+      <h3>Justificación del modelo</h3>
+      <ul>
+        <li><b>Rendimiento esperado</b> de la cartera: (μ − r<sub>f</sub>)ᵀx + r<sub>f</sub>.</li>
+        <li><b>Riesgo</b> (varianza): xᵀΣx.</li>
+        <li><b>Utilidad media-varianza</b>: U(x) = (μ − r<sub>f</sub>)ᵀx − (γ/2) xᵀΣx, con γ = aversión al riesgo.</li>
+        <li>∇U(x) = 0 ⇒ <b>γΣx = μ − r<sub>f</sub></b>. Como ∇²U = −γΣ es definida negativa, la solución es el máximo único.</li>
+        <li>Resolver Ax = b con A SPD equivale a <b>minimizar φ(x) = ½xᵀAx − bᵀx</b>: exactamente el problema que GC resuelve (Suñagua, 2020, §2).</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Activos (variables) del modelo</h3>
+      <table class="tbl" id="assetsTable"></table>
+      <h3>Procedencia de los datos</h3>
+      <p class="note">Los parámetros (rendimientos esperados μ<sub>i</sub>, volatilidades σ<sub>i</sub>, correlaciones ρ<sub>ij</sub>, tasa libre de riesgo r<sub>f</sub>) son <b>valores ilustrativos calibrados</b> con órdenes de magnitud típicos del mercado boliviano y regional: tasas de DPF en bolivianos (3–6 %, reportes de ASFI), rendimientos de bonos del TGN y corporativos negociados en la BBV (5–8 %), y volatilidades históricas habituales de acciones (12–30 %) y oro (11–16 %). <b>No son cotizaciones reales de una fecha concreta</b>; se declaran hipotéticos para fines académicos. En el módulo de <a href="#datos">Ciencia de datos</a> se muestra cómo Σ se estimaría a partir de series de rendimientos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. FORMULACIÓN -->
+<section id="formulacion">
+  <h2><span class="num">3</span> Formulación matemática</h2>
+  <div class="grid2">
+    <div>
+      <h3>Variables (n = 5)</h3>
+      <ul id="varList"></ul>
+      <p>La fracción restante <b>x<sub>0</sub> = 1 − Σx<sub>i</sub></b> queda en DPF (activo libre de riesgo). x<sub>i</sub> &lt; 0 indica venta en corto; Σx<sub>i</sub> &gt; 1 indica apalancamiento.</p>
+      <h3>Sistema lineal Ax = b</h3>
+      <div class="formula">a<sub>ij</sub> = γ · ρ<sub>ij</sub> · σ<sub>i</sub> · σ<sub>j</sub> &nbsp;&nbsp;&nbsp; b<sub>i</sub> = μ<sub>i</sub> − r<sub>f</sub></div>
+      <div class="formula small">Ecuación i:&nbsp; Σ<sub>j</sub> γ Cov(R<sub>i</sub>, R<sub>j</sub>) x<sub>j</sub> = μ<sub>i</sub> − r<sub>f</sub></div>
+      <h3>Interpretación de los coeficientes</h3>
+      <ul>
+        <li><b>a<sub>ii</sub> = γσ<sub>i</sub>²</b>: costo marginal de riesgo propio del activo i (su varianza ponderada por la aversión al riesgo).</li>
+        <li><b>a<sub>ij</sub> = γρ<sub>ij</sub>σ<sub>i</sub>σ<sub>j</sub></b> (i ≠ j): interdependencia; cuánto aumenta el riesgo marginal de i al invertir en j. Positivo ⇒ los activos se mueven juntos (menos diversificación).</li>
+        <li><b>b<sub>i</sub></b>: prima de riesgo, el beneficio marginal de invertir en i en lugar del DPF.</li>
+        <li>Cada ecuación dice: <em>beneficio marginal = costo marginal de riesgo</em> (equilibrio en el margen).</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Demostración: A simétrica y definida positiva</h3>
+      <p><b>Simetría.</b> a<sub>ij</sub> = γρ<sub>ij</sub>σ<sub>i</sub>σ<sub>j</sub> = γρ<sub>ji</sub>σ<sub>j</sub>σ<sub>i</sub> = a<sub>ji</sub> porque ρ<sub>ij</sub> = ρ<sub>ji</sub> (la correlación es simétrica). ⇒ A = Aᵀ.</p>
+      <p><b>Definida positiva.</b> Para x ≠ 0: xᵀAx = γ·Var(Σ x<sub>i</sub>R<sub>i</sub>) ≥ 0, y es &gt; 0 si la matriz de correlaciones R es definida positiva y σ<sub>i</sub> &gt; 0 (A = γ D R D con D = diag(σ) invertible). Se verifica numéricamente con el <b>criterio de Sylvester</b> (todos los menores principales Δ<sub>k</sub> &gt; 0) y con los <b>autovalores</b> (todos λ<sub>i</sub> &gt; 0) para cada escenario:</p>
+      <div id="spdProof"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. ENTRADA DE DATOS -->
+<section id="entrada">
+  <h2><span class="num">4</span> Entrada de datos</h2>
+  <p class="note">Edite cualquier coeficiente: la solución de referencia, GC, GCP, errores, tablas y gráficos se recalculan automáticamente. Con <b>simetría automática</b> activada, al editar a<sub>ij</sub> se copia el valor a a<sub>ji</sub>.</p>
+  <div id="validationBox" class="alert" role="status" aria-live="polite"></div>
+  <div class="editor-wrap">
+    <div>
+      <div class="editor-head">
+        <strong>Matriz A</strong> <span class="muted" id="scenarioTag"></span>
+      </div>
+      <div class="scroll-x"><table class="matrix-editor" id="matrixA"></table></div>
+    </div>
+    <div>
+      <div class="editor-head"><strong>b</strong></div>
+      <table class="matrix-editor" id="vectorB"></table>
+    </div>
+    <div>
+      <div class="editor-head"><strong>x₀</strong></div>
+      <table class="matrix-editor" id="vectorX0"></table>
+    </div>
+  </div>
+  <div class="controls">
+    <label>n (dimensión)
+      <select id="nSelect"></select></label>
+    <label>Tolerancia ‖r‖/‖b‖ &lt;
+      <input id="tolInput" type="number" value="1e-6" step="any" min="1e-15"></label>
+    <label>N<sub>máx</sub> iteraciones
+      <input id="maxIterInput" type="number" value="1000" min="1" step="1"></label>
+    <label>Precondicionador M
+      <select id="precondSelect">
+        <option value="jacobi">Jacobi (diagonal)</option>
+        <option value="ssor">SSOR</option>
+        <option value="ic0">Cholesky incompleto IC(0)</option>
+        <option value="none">Ninguno (M = I)</option>
+      </select></label>
+    <label id="omegaLabel">ω (SSOR)
+      <input id="omegaInput" type="number" value="1.2" min="0.05" max="1.95" step="0.05"></label>
+    <label class="check"><input id="autoSym" type="checkbox" checked> Simetría automática</label>
+    <label class="check"><input id="autoRun" type="checkbox" checked> Recalcular al editar</label>
+  </div>
+  <div class="btnrow">
+    <button id="runBtn" class="primary">▶ Ejecutar</button>
+    <button id="x0Zero" class="ghost">x₀ = 0</button>
+    <button id="x0Ones" class="ghost">x₀ = 1</button>
+    <button id="resetBtn" class="ghost">↺ Restaurar escenario</button>
+    <button id="badSymBtn" class="ghost warn">Probar matriz no simétrica</button>
+    <button id="badSpdBtn" class="ghost warn">Probar matriz no definida positiva</button>
+  </div>
+</section>
+
+<!-- 5. TRES ESCENARIOS -->
+<section id="escenarios">
+  <h2><span class="num">5</span> Tres escenarios</h2>
+  <div class="cards3" id="scenarioCards"></div>
+</section>
+
+<!-- 6. SOLUCIÓN DE REFERENCIA -->
+<section id="referencia">
+  <h2><span class="num">6</span> Solución numérica de referencia (método directo)</h2>
+  <p>Se usa la <b>factorización de Cholesky A = LLᵀ</b> (aplicable por ser A SPD, ≈ n³/3 operaciones) seguida de sustitución progresiva <b>Ly = b</b> y regresiva <b>Lᵀx = y</b>. Como verificación cruzada se resuelve también con <b>LU con pivoteo parcial</b> (PA = LU). Este vector se toma como “solución exacta”.</p>
+  <div class="grid2">
+    <div><h3>Factor L de Cholesky</h3><div class="scroll-x" id="cholL"></div></div>
+    <div><h3>Solución x<sub>ref</sub></h3><div id="refSol"></div></div>
+  </div>
+</section>
+
+<!-- 7. GCP vs GC -->
+<section id="gcp">
+  <h2><span class="num">7</span> GCP vs GC simple</h2>
+  <details class="algo" open>
+    <summary>Algoritmo GCP (Suñagua, 2020)</summary>
+<pre>Entrada: A (SPD), b, x₀, M (SPD), tol, N<sub>máx</sub>
+r₀ = b − A x₀ ;   resolver M z₀ = r₀ ;   p₀ = z₀
+para k = 0, 1, …, N<sub>máx</sub>−1:
+    αₖ   = (rₖᵀ zₖ) / (pₖᵀ A pₖ)          ← tamaño de paso
+    xₖ₊₁ = xₖ + αₖ pₖ                      ← actualización de la solución
+    rₖ₊₁ = rₖ − αₖ A pₖ                    ← residuo
+    si ‖rₖ₊₁‖₂ / ‖b‖₂ &lt; tol: terminar
+    resolver M zₖ₊₁ = rₖ₊₁                ← sistema de precondicionamiento
+    βₖ   = (rₖ₊₁ᵀ zₖ₊₁) / (rₖᵀ zₖ)
+    pₖ₊₁ = zₖ₊₁ + βₖ pₖ                    ← nueva dirección A-conjugada
+GC simple: el mismo algoritmo con M = I (zₖ = rₖ).</pre>
+  </details>
+  <div class="kpis" id="gcpKpis"></div>
+  <div class="grid2">
+    <div><h3>Vectores aproximados</h3><div id="gcpVectors"></div></div>
+    <div><h3>Convergencia</h3><div id="convChart"></div></div>
+  </div>
+  <h3>Diagnóstico</h3>
+  <div id="gcpDiag" class="diag"></div>
+  <details>
+    <summary>Traza de iteraciones (αₖ, βₖ, residuo relativo)</summary>
+    <div class="grid2"><div id="traceGC"></div><div id="traceGCP"></div></div>
+  </details>
+</section>
+
+<!-- 8. ANÁLISIS DE ERRORES -->
+<section id="errores">
+  <h2><span class="num">8</span> Análisis de errores y condicionamiento</h2>
+  <p>E<sub>a,i</sub> = |x<sub>ref,i</sub> − x<sub>GCP,i</sub>| · E<sub>r,i</sub> = E<sub>a,i</sub>/|x<sub>ref,i</sub>| · E<sub>p,i</sub> = 100·E<sub>r,i</sub> % · residuo relativo global = ‖b − Ax<sub>GCP</sub>‖₂/‖b‖₂ · κ(A) = ‖A‖₂‖A⁻¹‖₂ = λ<sub>máx</sub>/λ<sub>mín</sub>.</p>
+  <div id="errorTable"></div>
+  <div class="kpis" id="condKpis"></div>
+  <div id="condExplain" class="note"></div>
+</section>
+
+<!-- TABLA COMPARATIVA OBLIGATORIA -->
+<section id="comparativa">
+  <h2><span class="num">★</span> Tabla comparativa de los tres escenarios</h2>
+  <p class="note">Calculada con los datos originales de cada escenario, el precondicionador por defecto (Jacobi), x₀ = 0 y tol = 10⁻⁶ (independiente de las ediciones de la sección 4).</p>
+  <div class="scroll-x" id="compTable"></div>
+  <div class="grid2">
+    <div><h3>Cartera óptima por escenario</h3><div id="weightsChart"></div></div>
+    <div><h3>Iteraciones y número de condición</h3><div id="iterChart"></div></div>
+  </div>
+</section>
+
+<!-- APORTE DE LA MENCIÓN -->
+<section id="datos">
+  <h2><span class="num">9</span> Aporte de la mención: IA y Ciencia de Datos</h2>
+  <p>En la práctica Σ no se conoce: se <b>estima</b> a partir de series históricas. Aquí se simulan <b>T</b> rendimientos mensuales r<sub>t</sub> ~ N(μ/12, Σ/12) (generados con la factorización de Cholesky de Σ), se realiza un análisis exploratorio, se estima la covarianza muestral Σ̂ y se mide cómo el error de estimación se propaga a la cartera según κ(A).</p>
+  <div class="controls">
+    <label>Escenario base <select id="dsScenario"></select></label>
+    <label>T (meses) <input id="dsT" type="range" min="24" max="600" step="12" value="120"><output id="dsTout">120</output></label>
+    <label>Semilla <input id="dsSeed" type="number" value="2026" step="1"></label>
+    <button id="dsUse" class="ghost">Usar γΣ̂ como A en la sección 4</button>
+  </div>
+  <div class="grid2">
+    <div><h3>Estadística descriptiva (anualizada)</h3><div id="dsDescribe"></div></div>
+    <div><h3>Correlaciones estimadas ρ̂<sub>ij</sub></h3><div id="dsHeat"></div></div>
+  </div>
+  <div class="grid2">
+    <div><h3>Cartera con Σ verdadera vs Σ̂ estimada</h3><div id="dsCompare"></div></div>
+    <div><h3>Análisis de sensibilidad (perturbación de b en 1 %)</h3><div id="dsSens"></div></div>
+  </div>
+</section>
+
+<!-- 10. QA -->
+<section id="qa">
+  <h2><span class="num">10</span> Módulo de pruebas (QA)</h2>
+  <p>Las pruebas se ejecutan <b>en vivo en su navegador</b> contra el mismo código que usa la página (y también con <code>npm test</code> en Node). Formato: Entrada · Resultado esperado · Resultado obtenido · Conclusión.</p>
+  <div class="btnrow"><button id="qaRun" class="primary">▶ Ejecutar pruebas</button><span id="qaSummary" class="muted"></span></div>
+  <div class="scroll-x" id="qaTable"></div>
+</section>
+
+<!-- 11. CONCLUSIONES -->
+<section id="conclusiones">
+  <h2><span class="num">11</span> Conclusiones y referencias</h2>
+  <div id="conclusionsBox"></div>
+  <h3>Referencias</h3>
+  <ol class="refs">
+    <li>Suñagua S., P. (2020). Método de Gradientes Conjugados Precondicionado. <i>Revista Boliviana de Matemática – UMSA</i>, 04, 2–7.</li>
+    <li>Golub, G. H., &amp; Van Loan, C. F. (2013). <i>Matrix Computations</i> (4th ed.). Johns Hopkins University Press.</li>
+    <li>Saad, Y. (2003). <i>Iterative Methods for Sparse Linear Systems</i> (2nd ed.). SIAM.</li>
+    <li>Markowitz, H. (1952). Portfolio Selection. <i>The Journal of Finance</i>, 7(1), 77–91.</li>
+    <li>Merton, R. C. (1972). An Analytic Derivation of the Efficient Portfolio Frontier. <i>Journal of Financial and Quantitative Analysis</i>, 7(4), 1851–1872.</li>
+    <li>Fuentes de órdenes de magnitud (datos ilustrativos): Autoridad de Supervisión del Sistema Financiero (ASFI) – tasas de interés pasivas; Bolsa Boliviana de Valores (BBV) – boletines de operaciones; Banco Central de Bolivia (BCB).</li>
+  </ol>
+</section>
+</main>
+<footer>
+  <span id="footerText"></span>
+</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
